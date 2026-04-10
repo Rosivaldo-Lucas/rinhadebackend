@@ -1,0 +1,103 @@
+services:
+  # API - Instância 01
+  api1:
+    image: api
+    container_name: api1
+    hostname: api1
+    depends_on:
+      - db
+    expose:
+      - "8081"
+    environment:
+      SERVER_PORT: 8081
+      JAVA_OPTS: "-Xms256m -Xmx384m -XX:+UseSerialGC"
+    networks:
+      - rinhadebackend2023_network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.35'
+          memory: 400M
+
+  # API - Instância 01
+  api2:
+    image: api
+    container_name: api2
+    hostname: api2
+    depends_on:
+      - db
+    expose:
+      - "8082"
+    environment:
+      SERVER_PORT: 8082
+      JAVA_OPTS: "-Xms256m -Xmx384m -XX:+UseSerialGC"
+    networks:
+      - rinhadebackend2023_network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.35'
+          memory: 400M
+
+  # Redis - Cache
+  redis:
+    image: redis:latest
+    container_name: redis_cache
+    hostname: redis_cache
+    command: ["redis-server", "--appendonly", "no", "--save ''"]
+    ports:
+      - "6379:6379"
+    networks:
+      - rinhadebackend2023_network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.05'
+          memory: 64M
+
+  # Load Balancer
+  nginx:
+    image: nginx:latest
+    container_name: loadbalancer
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api1
+      - api2
+    ports:
+      - "9999:9999"
+    networks:
+      - rinhadebackend2023_network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.05'
+          memory: 64M
+
+  # Banco de dados
+  db:
+    image: postgres
+    container_name: rinhadebackend2023db
+    command: "postgres -c max_connections=60 -c shared_buffers=768MB -c effective_cache_size=1400MB -c work_mem=4MB -c maintenance_work_mem=128MB -c synchronous_commit=off -c fsync=off -c full_page_writes=off -c random_page_cost=1.1"
+    environment:
+      POSTGRES_DB: rinhadebackend2023db
+      POSTGRES_USER: rinhadebackend2023
+      POSTGRES_PASSWORD: rinhadebackend2023
+    ports:
+      - "5432:5432"
+    volumes:
+      - rinhadebackend2023db_data:/var/lib/postgresql/data
+    networks:
+      - rinhadebackend2023_network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.65'
+          memory: 1880M
+
+volumes:
+  rinhadebackend2023db_data:
+
+networks:
+  rinhadebackend2023_network:
+    driver: bridge
