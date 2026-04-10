@@ -1,7 +1,6 @@
 package br.com.rosivaldolucas.rinhadebackend.rinhadebackend2023.repository;
 
 import br.com.rosivaldolucas.rinhadebackend.rinhadebackend2023.model.Pessoa;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -44,23 +43,17 @@ public class PessoaRepositoryJdbc {
         }
     }
 
-    public boolean save(Pessoa pessoa) {
+    public void save(Pessoa pessoa) {
         String insertQuery = "INSERT INTO pessoa_tb (id, nome, apelido, nascimento, stack, search) values (?, ?, ?, ?, ?, ?)";
-        try {
-            this.jdbcTemplate.update(
-                    insertQuery,
-                    pessoa.getId(),
-                    pessoa.getNome(),
-                    pessoa.getApelido(),
-                    pessoa.getNascimento(),
-                    pessoa.getStack(),
-                    pessoa.getSearch()
-            );
-
-            return true;
-        } catch (DuplicateKeyException exception) {
-            return false;
-        }
+        this.jdbcTemplate.update(
+                insertQuery,
+                pessoa.getId(),
+                pessoa.getNome(),
+                pessoa.getApelido(),
+                pessoa.getNascimento(),
+                pessoa.getStack(),
+                pessoa.getSearch()
+        );
     }
 
     private final RowMapper<Pessoa> pessoaRowMapper = (rs, _) -> {
